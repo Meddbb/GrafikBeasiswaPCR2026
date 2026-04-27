@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Final Prestasi - High Contrast Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        :root { --primary: #0f172a; --secondary: #2563eb; --bg: #f1f5f9; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); padding: 30px; margin: 0; color: #000; }
+        .container { max-width: 1400px; margin: auto; }
+        header { text-align: center; margin-bottom: 30px; padding: 25px; background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border: 1px solid #cbd5e1; }
+        h1 { color: var(--primary); margin: 0; font-size: 26px; text-transform: uppercase; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #94a3b8; display: flex; flex-direction: column; min-height: 480px; box-sizing: border-box; }
+        .card h3 { color: #000; font-size: 16px; margin: 0 0 20px 0; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; font-weight: 800; }
+        .chart-container { flex-grow: 1; position: relative; width: 100%; height: 320px; }
+        .insight { margin-top: 15px; font-size: 13px; color: #000; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; line-height: 1.5; font-weight: 500; }
+        .full { grid-column: span 2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>DASHBOARD STRATEGIS: PRESTASI MAHASISWA BEASISWA</h1>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h3>1. Peluang Prestasi Berdasarkan Rentang IPK</h3>
+            <div class="chart-container"><canvas id="c1"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Mahasiswa dengan IPK 3.75-4.0 memiliki peluang juara tertinggi (53.2%).</div>
+        </div>
+
+        <div class="card">
+            <h3>2. Top Program Studi (Efektivitas Prestasi)</h3>
+            <div class="chart-container"><canvas id="c2"></canvas></div>
+            <div class="insight"><b>Hasil:</b> D4 TRSE & TRK memimpin secara persentase produktivitas.</div>
+        </div>
+
+        <div class="card">
+            <h3>3. Persentase Prestasi Berdasarkan Jenis Beasiswa</h3>
+            <div class="chart-container"><canvas id="c3"></canvas></div>
+            <div class="insight"><b>Hasil:</b> KIP-K dan Pemprov Riau adalah penyumbang prestasi utama.</div>
+        </div>
+
+        <div class="card">
+            <h3>4. Performa Berdasarkan Jenis Kelamin</h3>
+            <div class="chart-container"><canvas id="c4"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Rasio keberhasilan antar gender sangat seimbang (selisih < 2%).</div>
+        </div>
+
+        <div class="card">
+            <h3>5. Distribusi Tingkat Prestasi Tertinggi</h3>
+            <div class="chart-container"><canvas id="c5"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Sebanyak 43 mahasiswa telah meraih prestasi tingkat Internasional.</div>
+        </div>
+
+        <div class="card">
+            <h3>6. Tren Persentase Prestasi per Semester</h3>
+            <div class="chart-container"><canvas id="c6"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Mahasiswa Semester 7 adalah kelompok yang paling aktif berkompetisi.</div>
+        </div>
+
+        <div class="card">
+            <h3>7. Performa Prestasi per Angkatan</h3>
+            <div class="chart-container"><canvas id="c7"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Angkatan 2023 menunjukkan produktivitas tertinggi dengan 64 achievers.</div>
+        </div>
+
+        <div class="card">
+            <h3>8. Status Validasi Data Prestasi Mahasiswa</h3>
+            <div class="chart-container"><canvas id="c8"></canvas></div>
+            <div class="insight"><b>Hasil:</b> 31.5% populasi telah terkonfirmasi memiliki prestasi valid.</div>
+        </div>
+
+        <div class="card">
+            <h3>9. Komposisi Bidang Prestasi (Akademik vs Non)</h3>
+            <div class="chart-container"><canvas id="c9"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Prestasi Akademik mendominasi profil prestasi keseluruhan.</div>
+        </div>
+
+        <div class="card">
+            <h3>10. Target Pembinaan (IPK Tinggi, Belum Berprestasi)</h3>
+            <div class="chart-container"><canvas id="c10"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Fokus utama pada 59 mahasiswa IPK >3.75 untuk diikutkan lomba.</div>
+        </div>
+
+        <div class="card full">
+            <h3>11. Hubungan Intensitas Juara terhadap Rata-rata IPK</h3>
+            <div class="chart-container"><canvas id="c11"></canvas></div>
+            <div class="insight"><b>Hasil:</b> Mahasiswa dengan prestasi terbanyak (6+) memiliki rata-rata IPK tertinggi (3.67).</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    Chart.register(ChartDataLabels);
+
+    const commonBarOptions = (suffix = '%', isHorizontal = false) => ({
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            datalabels: {
+                color: '#000',
+                anchor: 'end',
+                align: isHorizontal ? 'right' : 'top',
+                font: { weight: '900', size: 12 },
+                formatter: (v, c) => v + suffix + (c.dataset.counts ? ' (' + c.dataset.counts[c.dataIndex] + ')' : '')
+            }
+        },
+        scales: { 
+            y: { display: !isHorizontal, beginAtZero: true, grid: { display: false }, ticks: { color: '#000', font: { weight: 'bold' } } }, 
+            x: { grid: { display: false }, ticks: { color: '#000', font: { weight: 'bold' } } } 
+        }
+    });
+
+    // 1. IPK
+    new Chart(document.getElementById('c1'), {
+        type: 'bar',
+        data: { labels: ['<3.0', '3.0-3.25', '3.25-3.5', '3.5-3.75', '3.75-4.0'], datasets: [{ data: [9.3, 13.0, 28.6, 40.0, 53.2], counts: [5, 9, 36, 64, 67], backgroundColor: '#3b82f6' }] },
+        options: commonBarOptions()
+    });
+
+    // 2. Prodi (Horizontal)
+    new Chart(document.getElementById('c2'), {
+        type: 'bar',
+        data: { labels: ['D4 TRSE', 'D4 TRK', 'D4 TET', 'D4 SI', 'D3 TI', 'D4 TRM', 'D3 AK', 'D4 BD', 'D3 MI', 'D4 MA'], datasets: [{ data: [58.3, 50.0, 41.7, 40.0, 34.9, 33.3, 32.7, 31.4, 29.5, 29.1], counts: [21, 20, 15, 16, 15, 11, 18, 11, 18, 16], backgroundColor: '#1e3a8a' }] },
+        options: { ...commonBarOptions('%', true), indexAxis: 'y', scales: { x: { display: false }, y: { ticks: { color: '#000', font: { weight: 'bold' } } } } }
+    });
+
+    // 3. Beasiswa
+    new Chart(document.getElementById('c3'), {
+        type: 'bar',
+        data: { labels: ['Sawit', 'Pemprov', 'KIP-K', 'Dumai', 'BI'], datasets: [{ data: [23.9, 52.6, 53.4, 52.3, 34.6], counts: [39, 50, 39, 34, 18], backgroundColor: '#0ea5e9' }] },
+        options: commonBarOptions()
+    });
+
+    // 4. Gender (Pie)
+    new Chart(document.getElementById('c4'), {
+        type: 'pie',
+        data: { labels: ['Laki-laki', 'Perempuan'], datasets: [{ data: [78, 105], backgroundColor: ['#2563eb', '#db2777'] }] },
+        options: { 
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { position: 'bottom', labels: { color: '#000', font: { weight: 'bold' } } },
+                datalabels: { color: '#fff', font: { weight: 'bold', size: 13 }, formatter: (v, c) => v + ' mhs\n(' + ((v/183)*100).toFixed(1) + '%)' } 
+            } 
+        }
+    });
+
+    // 5. Level
+    new Chart(document.getElementById('c5'), {
+        type: 'pie',
+        data: { labels: ['Kampus', 'Nasional', 'Intl', 'Wilayah'], datasets: [{ data: [68, 55, 43, 12], backgroundColor: ['#1e3a8a', '#3b82f6', '#059669', '#d97706'] }] },
+        options: { 
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { position: 'bottom', labels: { color: '#000', font: { weight: 'bold' } } },
+                datalabels: { color: '#fff', font: { weight: 'bold' }, formatter: (v) => v + ' mhs' } 
+            } 
+        }
+    });
+
+    // 6. Semester
+    new Chart(document.getElementById('c6'), {
+        type: 'line',
+        data: { labels: ['Smt 1', 'Smt 3', 'Smt 4', 'Smt 5', 'Smt 6', 'Smt 7'], datasets: [{ data: [28.5, 34.6, 13.0, 32.4, 41.4, 55.1], counts: [4, 44, 3, 11, 29, 27], borderColor: '#1e3a8a', borderWidth: 4, pointRadius: 7, pointBackgroundColor: '#fff', fill: false }] },
+        options: { ...commonBarOptions(), scales: { y: { display: false }, x: { ticks: { color: '#000', font: { weight: 'bold' } } } } }
+    });
+
+    // 7. Cohort
+    new Chart(document.getElementById('c7'), {
+        type: 'bar',
+        data: { labels: ['2021', '2022', '2023', '2024'], datasets: [{ data: [30.7, 46.0, 53.3, 31.8], counts: [46, 57, 64, 47], backgroundColor: '#4f46e5' }] },
+        options: commonBarOptions()
+    });
+
+    // 8. Status
+    new Chart(document.getElementById('c8'), {
+        type: 'bar',
+        data: { labels: ['Bukan Achiever', 'Valid', 'Self-Report'], datasets: [{ data: [66.2, 31.5, 2.2], counts: [359, 171, 12], backgroundColor: ['#64748b', '#059669', '#ea580c'] }] },
+        options: commonBarOptions()
+    });
+
+    // 9. Bidang
+    new Chart(document.getElementById('c9'), {
+        type: 'doughnut',
+        data: { labels: ['Akademik', 'Non Akad'], datasets: [{ data: [106, 77], backgroundColor: ['#1e3a8a', '#059669'] }] },
+        options: { 
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { position: 'bottom', labels: { color: '#000', font: { weight: 'bold' } } },
+                datalabels: { color: '#fff', font: { weight: 'bold' }, formatter: (v) => v + ' mhs' } 
+            } 
+        }
+    });
+
+    // 10. Target
+    new Chart(document.getElementById('c10'), {
+        type: 'bar',
+        data: { labels: ['<3.25', '3.25-3.5', '3.5-3.75', '3.75-4.0'], datasets: [{ data: [109, 90, 96, 59], backgroundColor: '#dc2626' }] },
+        options: commonBarOptions(' Mhs')
+    });
+
+    // 11. Intensitas (Full Width)
+    new Chart(document.getElementById('c11'), {
+        type: 'bar',
+        data: { labels: ['1 Prestasi', '2 Prestasi', '3 Prestasi', '4-5 Prestasi', '6+ Prestasi'], datasets: [{ data: [3.54, 3.57, 3.60, 3.63, 3.67], counts: [64, 52, 32, 23, 12], backgroundColor: '#059669' }] },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { display: false },
+                datalabels: { color: '#000', anchor: 'end', align: 'top', font: { weight: 'bold' }, formatter: (v, c) => 'IPK: ' + v + ' (' + c.dataset.counts[c.dataIndex] + ' mhs)' }
+            },
+            scales: { y: { min: 3.4, max: 3.8, display: false }, x: { ticks: { color: '#000', font: { weight: 'bold' } } } }
+        }
+    });
+</script>
+</body>
+</html>
